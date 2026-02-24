@@ -1,0 +1,29 @@
+version: "3.8"
+
+services:
+  workless-be-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: workless-be-container-${PORT}
+    image: workless-be-prod-image:latest
+    ports:
+      - "${PORT}:4000"
+    environment:
+      - NODE_ENV=production
+      - PORT=4000
+    env_file:
+      - .env
+    networks:
+      - workless-network
+    restart: unless-stopped
+    healthcheck:
+      test:
+        ["CMD", "curl", "-f", "http://localhost:${PORT}/api/v1/users/signin"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+networks:
+  workless-network:
+    name: workless-network
